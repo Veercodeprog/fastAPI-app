@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>
+            {% if title %} FastApi Blog = {{title}}
+            {% else %}
+            FastAPI Blog
+            {% endif %}
+            </title>
+  <link rel="stylesheet" href="">
+</head>
+<body>
+
+<!-- <img src="img_la.jpg" alt="Los Angeles" style="width:100%"> -->
+        {% block content %}
+        {% endblock content %}
+<script src=""></script>
+
+</body>
+</html>
+
