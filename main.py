@@ -9,7 +9,7 @@ posts: list[dict] = [
     "date_posted": "April 20 2025"
 },
 {
-    "id": 1,
+    "id": 2,
     "author": "jane doe",
     "title" : "python is  great for developers",
     "content": "python is great language ",
@@ -18,9 +18,12 @@ posts: list[dict] = [
 ]
 
 from fastapi import FastAPI,Request, HTTPException,status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 app=FastAPI()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -31,9 +34,49 @@ templates =Jinja2Templates(directory="templates")
 def home(request: Request):
     return templates.TemplateResponse(request,"home.html",{"posts":posts, "title" :"Home"}) 
 
+@app.get("/posts/{post_id}", include_in_schema= False)
+def post_page(request: Request,post_id: int):
+    for post in posts:
+        if post.get("id")==post_id:
+            title= post["title"][:50]
+            return templates.TemplateResponse(request,"post.html",{"post":post, "title" :"title"}) 
+
+    raise HTTPException(status_code= status.HTTP_404_NOT_FOUND, detail="Post Not Found")
+
+
+@app.get("api/posts")
+def get_posts():
+    return posts
+
 @app.get("/api/posts/{post_id}")
 def get_posts(post_id: int):
     for post in posts:
         if post.get("id")==post_id:
             return post
     raise HTTPException(status_code= status.HTTP_404_NOT_FOUND, detail="Post Not Found")
+
+## StarletteHTTPException Handler
+@app.exception_handler(StarletteHTTPException)
+def general_http_exception_handler(request: Request, exception: StarletteHTTPException):
+    message = (
+        exception.detail
+        if exception.detail
+        else "An error occurred. Please check your request and try again."
+    )
+
+    if request.url.path.startswith("/api"):
+        return JSONResponse(
+            status_code=exception.status_code,
+            content={"detail": message},
+        )
+    return templates.TemplateResponse(
+        request,
+        "error.html",
+        {
+            "status_code": exception.status_code,
+            "title": exception.status_code,
+            "message": message,
+        },
+        status_code=exception.status_code,
+    )
+
