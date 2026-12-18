@@ -32,7 +32,7 @@ async def create_post(post: PostCreate,current_user:CurrentUser, db: Annotated[A
     new_post = models.Post(
         title=post.title,
         content=post.content,
-        user_id=current_user.user_id,
+        user_id=current_user.id,
     )
     db.add(new_post)
     await db.commit()
@@ -69,7 +69,7 @@ async def update_post_full(
         )
     if post.user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_403_NOT_FOUND,
+        status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to update this post",
         )
 
@@ -96,7 +96,7 @@ async def update_post_partial(
         )
     if post.user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_403_NOT_FOUND,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to update this post",
         )
 
@@ -119,7 +119,7 @@ async def delete_post(post_id: int,current_user:CurrentUser, db: Annotated[Async
         )
     if post.user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_403_NOT_FOUND,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to delete this post",
         )
 
